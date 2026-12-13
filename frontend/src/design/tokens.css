@@ -1,21 +1,34 @@
 /*
  * Nurby design tokens.
  *
- * Source of truth for color roles, type scale, layers, shadows and motion.
- * Imported once from globals.css. Values are mirrored in tokens.ts, and
+ * Source of truth for color roles, layers, shadows and motion. Plain CSS
+ * custom properties: no Tailwind, no framework, so any site can import this
+ * one file (see README "Reusing on another site"). Imported by the app
+ * through globals.css. Values are mirrored in tokens.ts, and
  * design/__tests__/tokens.test.ts fails if the two drift or if a
  * foreground/background pair drops below WCAG AA.
  *
- * Color tokens are bare HSL triplets ("h s% l%") so Tailwind opacity
- * modifiers work: bg-danger/10, border-accent/30.
+ * Color tokens are bare HSL triplets ("h s% l%") so they work with
+ * hsl(var(--x)) and, in Tailwind, with opacity modifiers (bg-danger/10).
  *
- * The existing ten tokens (background ... warning) live in globals.css and
- * are the dark theme. This file adds the roles they were missing and the
- * light theme. Light is opt-in per subtree with the `.light` class until the
- * rest of the app stops using hard-coded zinc/white utilities.
+ * Dark is the default (:root). Light is opt-in per subtree with `.light`.
  */
 
 :root {
+  /* Base (dark) */
+  --background: 0 0% 7.5%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 9%;
+  --card-elevated: 0 0% 11%;
+  --border: 0 0% 18%;
+  --border-subtle: 0 0% 14%;
+  --muted: 0 0% 18%;
+  --muted-foreground: 0 0% 72%;
+  --accent: 142 71% 45%;
+  --accent-foreground: 0 0% 98%;
+  --danger: 0 72% 51%;
+  --warning: 38 92% 50%;
+
   /* ── Status roles (dark theme) ───────────────────────────────────
      <role>        solid fill (buttons, dots, meters)
      on-<role>     text/icon that sits ON the solid fill
@@ -91,58 +104,4 @@
 
   --ds-shadow-pop: 0 4px 16px -4px rgb(0 0 0 / 0.14);
   --ds-shadow-modal: 0 24px 64px -16px rgb(0 0 0 / 0.28);
-}
-
-@theme inline {
-  --color-success: hsl(var(--success));
-  --color-info: hsl(var(--info));
-  --color-on-accent: hsl(var(--on-accent));
-  --color-on-danger: hsl(var(--on-danger));
-  --color-on-warning: hsl(var(--on-warning));
-  --color-on-success: hsl(var(--on-success));
-  --color-on-info: hsl(var(--on-info));
-  --color-accent-text: hsl(var(--accent-text));
-  --color-danger-text: hsl(var(--danger-text));
-  --color-warning-text: hsl(var(--warning-text));
-  --color-success-text: hsl(var(--success-text));
-  --color-info-text: hsl(var(--info-text));
-  --color-ring: hsl(var(--ring));
-  --color-overlay: hsl(var(--overlay));
-
-  /* The app's real type scale is 9/10/11px micro-labels (1,000+ uses of
-     text-[Npx]). Name them. 12px and up stay on Tailwind's text-xs...text-xl. */
-  --text-nano: 0.5625rem;
-  --text-nano--line-height: 0.75rem;
-  --text-micro: 0.625rem;
-  --text-micro--line-height: 0.875rem;
-  --text-caption: 0.6875rem;
-  --text-caption--line-height: 1rem;
-
-  --shadow-pop: var(--ds-shadow-pop);
-  --shadow-modal: var(--ds-shadow-modal);
-
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Keyboard focus. One ring, everywhere. Components opt in with .ds-focus. */
-.ds-focus:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-}
-
-@keyframes ds-spin { to { transform: rotate(360deg); } }
-@keyframes ds-shimmer {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-@keyframes ds-dialog-in {
-  from { opacity: 0; transform: translateY(6px) scale(0.985); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-.ds-spin { animation: ds-spin 0.8s linear infinite; }
-.ds-skeleton { animation: ds-shimmer 1.6s ease-in-out infinite; }
-.ds-dialog { animation: ds-dialog-in var(--duration-base) var(--ease-out-expo); }
-@media (prefers-reduced-motion: reduce) {
-  .ds-spin { animation-duration: 2.4s; }
-  .ds-skeleton, .ds-dialog { animation: none; }
 }

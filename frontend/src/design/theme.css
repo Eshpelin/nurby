@@ -1,0 +1,75 @@
+/*
+ * Tailwind v4 bridge for the design tokens: maps the CSS variables in
+ * tokens.css to utilities (bg-accent, text-danger-text, text-caption,
+ * shadow-modal ...) and ships the small helper classes components rely on
+ * (.ds-focus, .ds-spin, .ds-skeleton, .ds-dialog).
+ *
+ * Needs Tailwind v4 (`@import "tailwindcss"` first). A site that doesn't use
+ * Tailwind can skip this file and use tokens.css alone.
+ */
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-elevated: hsl(var(--card-elevated));
+  --color-border: hsl(var(--border));
+  --color-border-subtle: hsl(var(--border-subtle));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-danger: hsl(var(--danger));
+  --color-warning: hsl(var(--warning));
+  --color-success: hsl(var(--success));
+  --color-info: hsl(var(--info));
+  --color-on-accent: hsl(var(--on-accent));
+  --color-on-danger: hsl(var(--on-danger));
+  --color-on-warning: hsl(var(--on-warning));
+  --color-on-success: hsl(var(--on-success));
+  --color-on-info: hsl(var(--on-info));
+  --color-accent-text: hsl(var(--accent-text));
+  --color-danger-text: hsl(var(--danger-text));
+  --color-warning-text: hsl(var(--warning-text));
+  --color-success-text: hsl(var(--success-text));
+  --color-info-text: hsl(var(--info-text));
+  --color-ring: hsl(var(--ring));
+  --color-overlay: hsl(var(--overlay));
+
+  /* The app's real type scale is 9/10/11px micro-labels (1,000+ uses of
+     text-[Npx]). Name them. 12px and up stay on Tailwind's text-xs...text-xl. */
+  --text-nano: 0.5625rem;
+  --text-nano--line-height: 0.75rem;
+  --text-micro: 0.625rem;
+  --text-micro--line-height: 0.875rem;
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1rem;
+
+  --shadow-pop: var(--ds-shadow-pop);
+  --shadow-modal: var(--ds-shadow-modal);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Keyboard focus. One ring, everywhere. Components opt in with .ds-focus. */
+.ds-focus:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+@keyframes ds-shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes ds-dialog-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ds-spin { animation: ds-spin 0.8s linear infinite; }
+.ds-skeleton { animation: ds-shimmer 1.6s ease-in-out infinite; }
+.ds-dialog { animation: ds-dialog-in var(--duration-base) var(--ease-out-expo); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-spin { animation-duration: 2.4s; }
+  .ds-skeleton, .ds-dialog { animation: none; }
+}

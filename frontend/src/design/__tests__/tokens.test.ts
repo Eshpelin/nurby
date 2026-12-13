@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { colors, contrastPairs, contrastRatio } from "../tokens";
 
 const root = path.resolve(__dirname, "../..");
-const globalsCss = readFileSync(path.join(root, "app/globals.css"), "utf8");
 const tokensCss = readFileSync(path.join(root, "design/tokens.css"), "utf8");
 
 /** Pull `--name: value;` declarations out of the first block matching `selector`. */
@@ -17,11 +16,8 @@ function declarations(css: string, selector: RegExp): Record<string, string> {
 }
 
 describe("design tokens", () => {
-  it("dark theme in tokens.ts matches globals.css and tokens.css", () => {
-    const actual = {
-      ...declarations(globalsCss, /:root/),
-      ...declarations(tokensCss, /:root/),
-    };
+  it("dark theme in tokens.ts matches tokens.css", () => {
+    const actual = declarations(tokensCss, /:root/);
     for (const [name, value] of Object.entries(colors.dark)) {
       expect(actual[name], `--${name}`).toBe(value);
     }

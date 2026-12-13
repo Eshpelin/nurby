@@ -6,10 +6,13 @@ Live preview of everything below: run the frontend in dev and open `/design`
 
 ```
 design/
-  tokens.css   color roles, light theme, layers, shadows, motion, type scale
-  tokens.ts    typed mirror used by tests and the preview page
+  tokens.css   ALL color tokens (dark default + .light), layers, shadows, motion.
+               Plain CSS variables, no framework. The single source of truth.
+  theme.css    Tailwind v4 bridge: utilities (bg-accent, text-caption ...) + helpers
+  tokens.ts    typed mirror of the colors, plus contrast math (tests, showcase)
   cn.ts        class-name joiner
-  ui/          components
+  ui/          components (react only, no app imports)
+  showcase/    style-guide sections and a full <Showcase /> page body
   index.ts     import everything from "@/design"
 ```
 
@@ -99,6 +102,37 @@ defined in `tokens.css` under `.light`; put the class on `<html>` (or any
 wrapper to preview a subtree). It is **not enabled app-wide yet**: older
 screens use hard-coded `zinc-*`/`white`/`black` classes that don't respond to
 tokens. Migrate a screen to role tokens and it works in light automatically.
+
+## Reusing on another site (nurby.ai)
+
+This folder is built to be lifted into the marketing site (Next.js +
+Tailwind v4) without app code. `__tests__/portability.test.ts` enforces that
+nothing here imports the app (`@/...`), Next.js, or anything but React.
+
+1. **Copy** `src/design/` into the site (or sync it with a git subtree or a
+   small script; a published package is the next step if drift becomes a
+   problem). Do not edit the copy: change tokens here and re-sync.
+2. **Styles**, in the site's global CSS after `@import "tailwindcss"`:
+   ```css
+   @import "../design/tokens.css";
+   @import "../design/theme.css";
+   ```
+   No Tailwind? `tokens.css` alone gives every color as `hsl(var(--name))`.
+3. **Fonts**: Geist Sans/Mono. The app self-hosts them; the site must provide
+   `--font-sans` / `--font-mono` (the site's own Geist setup is fine).
+4. **Page**: render the whole guide or pick sections.
+   ```tsx
+   import { Showcase } from "@/design/showcase/Showcase";
+   <Showcase subtitle="The components and tokens the Nurby app is built from." />
+   ```
+   or import `ColorTokensSection`, `ButtonsSection`, `BadgesSection`,
+   `FormControlsSection`, `CardTabsSection`, `DialogSection`,
+   `TypeScaleSection` from `design/showcase/sections`.
+5. **Data for custom visuals**: `colors`, `contrastPairs` and `contrastRatio`
+   in `tokens.ts` are plain TypeScript, importable anywhere.
+
+Both pages should show the same thing, so the public showcase should never
+need its own copy of component or token code.
 
 ## Changing tokens
 
