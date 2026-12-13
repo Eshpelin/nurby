@@ -41,7 +41,7 @@ export function Navbar() {
     }
   }, [isGuardian, pathname, router]);
   const { status: wsStatus, subscribe } = useWebSocket();
-  const { down: workersDown, degraded, hasRealCameras } = useWorkerHealth();
+  const { down: workersDown, degraded, hasRealCameras, camerasOffline, camerasEnabled } = useWorkerHealth();
   const [vlmHealth, setVlmHealth] = useState<{
     configured: boolean; reachable: boolean; name?: string | null;
     kind?: string | null; message?: string | null;
@@ -262,6 +262,8 @@ export function Navbar() {
                 degraded,
                 wsStatus,
                 hasRealCameras,
+                camerasOffline,
+                camerasEnabled,
                 aiOffline: vlmHealth ? vlmHealth.configured && !vlmHealth.reachable : false,
               })}
             />

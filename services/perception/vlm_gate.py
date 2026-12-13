@@ -88,11 +88,29 @@ class CLIPGate:
         self._tokenizer = None
         self._device = "cpu"
         self._load_failed = False
+        self._bg_load_started = False
         # Cached text features so we don't re-encode the prompts every
         # frame. Keyed by (tuple(prompts), kind).
         self._text_cache: dict[tuple, "object"] = {}
 
     # ── public API ────────────────────────────────────────────────────
+
+    def start_background_load(self) -> None:
+        """Load the CLIP model on a worker thread without blocking callers.
+
+        The first load can download ~600 MB when the weights were not baked
+        into the image. Doing that inline stalled the whole perception
+        pipeline (no observation was stored until it finished), so callers
+        that merely *prefer* an embedding use this and carry on without it.
+        """
+        if self._model is not None or self._load_failed or self._bg_load_started:
+            return
+        self._bg_load_started = True
+        import threading
+
+        threading.Thread(
+            target=self._load, name="clip-load", daemon=True,
+        ).start()
 
     async def classify(
         self,
@@ -127,6 +145,11 @@ class CLIPGate:
         if CLIP is unavailable. Reused for plateless vehicle appearance re-id.
         """
         if self._load_failed:
+            return None
+        if self._model is None:
+            # Not ready yet. Never make the detection pipeline wait on a model
+            # load or download; plateless vehicle re-id just skips this frame.
+            self.start_background_load()
             return None
         try:
             return await asyncio.get_event_loop().run_in_executor(
@@ -167,6 +190,11 @@ class CLIPGate:
             )
             self._load_failed = True
             return False
+        logger.info(
+            "Loading CLIP %s/%s (downloads ~600 MB on first use if not "
+            "already in the image; detection and recording keep running)",
+            self._model_name, self._pretrained,
+        )
         try:
             model, _, preprocess = open_clip.create_model_and_transforms(
                 self._model_name, pretrained=self._pretrained,

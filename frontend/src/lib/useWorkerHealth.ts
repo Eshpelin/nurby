@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 
 interface Workers {
@@ -41,11 +41,20 @@ export function useWorkerHealth(): {
    * so a slow poll never mutes a real outage — it only ever *calms* the
    * banner once the server confirms there is nothing to capture (#318). */
   hasRealCameras: boolean;
+  /** Enabled cameras the ingestion worker cannot open. Only names seen
+   * offline on two consecutive polls are reported, so a camera that is
+   * still connecting right after being added does not flash an alert. */
+  camerasOffline: string[];
+  /** How many enabled cameras exist (to tell "one is down" from "all are"). */
+  camerasEnabled: number;
 } {
   const { authFetch, token } = useAuth();
   const [workers, setWorkers] = useState<Workers | null>(null);
   const [degraded, setDegraded] = useState<DegradedComponent[]>([]);
   const [hasRealCameras, setHasRealCameras] = useState(true);
+  const [camerasOffline, setCamerasOffline] = useState<string[]>([]);
+  const [camerasEnabled, setCamerasEnabled] = useState(0);
+  const prevOffline = useRef<Set<string>>(new Set());
 
   const load = useCallback(async () => {
     try {
@@ -57,6 +66,12 @@ export function useWorkerHealth(): {
         if (typeof data?.has_real_cameras === "boolean") {
           setHasRealCameras(data.has_real_cameras);
         }
+        const offlineNow: string[] = Array.isArray(data?.cameras_offline)
+          ? data.cameras_offline.map((c: { name: string }) => c.name)
+          : [];
+        setCamerasOffline(offlineNow.filter((n) => prevOffline.current.has(n)));
+        prevOffline.current = new Set(offlineNow);
+        setCamerasEnabled(typeof data?.cameras_enabled === "number" ? data.cameras_enabled : 0);
       }
     } catch {
       /* leave the last known value; a transient poll failure is not a
@@ -78,5 +93,5 @@ export function useWorkerHealth(): {
       .map((k) => LABELS[k]);
   }, [workers]);
 
-  return { down, degraded, loaded: workers !== null, hasRealCameras };
+  return { down, degraded, loaded: workers !== null, hasRealCameras, camerasOffline, camerasEnabled };
 }

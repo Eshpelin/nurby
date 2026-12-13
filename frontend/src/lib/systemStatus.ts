@@ -20,6 +20,11 @@ export interface SystemStatusInput {
   // Defaults to true — only a confirmed false may calm the message, never
   // an unknown.
   hasRealCameras?: boolean;
+  // Names of enabled cameras the ingestion worker cannot open, and how many
+  // enabled cameras exist. A healthy worker with unreachable cameras captures
+  // nothing, so it must not read as "All systems live".
+  camerasOffline?: string[];
+  camerasEnabled?: number;
 }
 
 export interface SystemStatus {
@@ -31,7 +36,7 @@ export interface SystemStatus {
 
 // Priority: nothing recording is the most severe, then detection paused,
 // then a stale live view, then a degraded sub-component. Healthy is last.
-export function computeSystemStatus({ workersDown, degraded, wsStatus, aiOffline, hasRealCameras = true }: SystemStatusInput): SystemStatus {
+export function computeSystemStatus({ workersDown, degraded, wsStatus, aiOffline, hasRealCameras = true, camerasOffline = [], camerasEnabled = 0 }: SystemStatusInput): SystemStatus {
   if (workersDown.length > 0) {
     if (!hasRealCameras) {
       // Nothing to capture yet: the red "Not recording" alarm on a fresh
@@ -50,6 +55,16 @@ export function computeSystemStatus({ workersDown, degraded, wsStatus, aiOffline
       label: "Not recording",
       detail: `${which} ${workersDown.length > 1 ? "are" : "is"} stopped, so nothing is captured and alerts won't fire. Your cameras are fine.`,
       href: "/settings",
+    };
+  }
+  if (camerasOffline.length > 0) {
+    const all = camerasEnabled > 0 && camerasOffline.length >= camerasEnabled;
+    const names = camerasOffline.slice(0, 2).join(", ") + (camerasOffline.length > 2 ? ` and ${camerasOffline.length - 2} more` : "");
+    return {
+      level: all ? "down" : "warn",
+      label: camerasOffline.length > 1 ? "Cameras offline" : "Camera offline",
+      detail: `${names} can't be reached, so nothing is being recorded${all ? "" : " from it"}. Open the camera for details.`,
+      href: "/cameras",
     };
   }
   if (aiOffline) {
