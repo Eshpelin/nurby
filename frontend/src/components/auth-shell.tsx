@@ -5,7 +5,9 @@ import { AuthProvider, useAuth } from "@/lib/auth";
 import { WebSocketProvider } from "@/lib/ws";
 import { Navbar } from "@/components/navbar";
 
-const PUBLIC_PATHS = ["/login", "/setup"];
+// "/design" is the design-library preview. The page itself returns 404 in
+// production builds, so listing it here exposes nothing there.
+const PUBLIC_PATHS = ["/login", "/setup", "/design"];
 
 function AuthGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

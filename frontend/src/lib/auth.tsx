@@ -66,7 +66,8 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const TOKEN_KEY = "nurby_token";
 const USER_KEY = "nurby_user";
 
-const PUBLIC_PATHS = ["/login", "/setup", "/invite", "/guardian/claim"];
+// "/design" is the dev-only design-library preview (404 in production builds).
+const PUBLIC_PATHS = ["/login", "/setup", "/invite", "/guardian/claim", "/design"];
 
 // /share/{token} pages are anonymous share-link viewers: never bounce a
 // visitor there through login/bootstrap, and never clear their (absent)

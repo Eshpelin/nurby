@@ -1,0 +1,148 @@
+/*
+ * Nurby design tokens.
+ *
+ * Source of truth for color roles, type scale, layers, shadows and motion.
+ * Imported once from globals.css. Values are mirrored in tokens.ts, and
+ * design/__tests__/tokens.test.ts fails if the two drift or if a
+ * foreground/background pair drops below WCAG AA.
+ *
+ * Color tokens are bare HSL triplets ("h s% l%") so Tailwind opacity
+ * modifiers work: bg-danger/10, border-accent/30.
+ *
+ * The existing ten tokens (background ... warning) live in globals.css and
+ * are the dark theme. This file adds the roles they were missing and the
+ * light theme. Light is opt-in per subtree with the `.light` class until the
+ * rest of the app stops using hard-coded zinc/white utilities.
+ */
+
+:root {
+  /* ── Status roles (dark theme) ───────────────────────────────────
+     <role>        solid fill (buttons, dots, meters)
+     on-<role>     text/icon that sits ON the solid fill
+     <role>-text   text/icon that sits on the page or on a /10-/20 tint */
+  --success: 142 71% 45%;
+  --info: 199 89% 48%;
+
+  --on-accent: 0 0% 5%;
+  --on-danger: 0 0% 98%;
+  --on-warning: 0 0% 5%;
+  --on-success: 0 0% 5%;
+  --on-info: 0 0% 5%;
+
+  --accent-text: 142 69% 58%;
+  --danger-text: 0 91% 71%;
+  --warning-text: 43 96% 56%;
+  --success-text: 142 69% 58%;
+  --info-text: 199 95% 74%;
+
+  --ring: 142 71% 45%;
+  --overlay: 0 0% 0%;
+
+  /* ── Layers ─────────────────────────────────────────────────────
+     Replaces the ad-hoc z-10/50/60/90/100/110 scatter. Use as z-(--z-modal). */
+  --z-sticky: 20;
+  --z-dropdown: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 80;
+  --z-tooltip: 90;
+
+  /* ── Shadows ────────────────────────────────────────────────── */
+  --ds-shadow-pop: 0 4px 16px -4px rgb(0 0 0 / 0.45);
+  --ds-shadow-modal: 0 24px 64px -16px rgb(0 0 0 / 0.65);
+
+  /* ── Motion ─────────────────────────────────────────────────── */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 340ms;
+}
+
+/* Light theme. Apply to <html> or any wrapper; every token flips. */
+.light {
+  --background: 0 0% 98%;
+  --foreground: 0 0% 9%;
+  --card: 0 0% 100%;
+  --card-elevated: 0 0% 100%;
+  --border: 0 0% 86%;
+  --border-subtle: 0 0% 92%;
+  --muted: 0 0% 94%;
+  --muted-foreground: 0 0% 38%;
+  --accent: 142 72% 29%;
+  --accent-foreground: 0 0% 100%;
+  --danger: 0 72% 45%;
+  --warning: 38 92% 50%;
+  --success: 142 72% 29%;
+  --info: 201 90% 34%;
+
+  --on-accent: 0 0% 100%;
+  --on-danger: 0 0% 100%;
+  --on-warning: 0 0% 9%;
+  --on-success: 0 0% 100%;
+  --on-info: 0 0% 100%;
+
+  --accent-text: 142 72% 24%;
+  --danger-text: 0 72% 38%;
+  --warning-text: 30 90% 29%;
+  --success-text: 142 72% 24%;
+  --info-text: 201 90% 28%;
+
+  --ring: 142 72% 29%;
+  --overlay: 0 0% 0%;
+
+  --ds-shadow-pop: 0 4px 16px -4px rgb(0 0 0 / 0.14);
+  --ds-shadow-modal: 0 24px 64px -16px rgb(0 0 0 / 0.28);
+}
+
+@theme inline {
+  --color-success: hsl(var(--success));
+  --color-info: hsl(var(--info));
+  --color-on-accent: hsl(var(--on-accent));
+  --color-on-danger: hsl(var(--on-danger));
+  --color-on-warning: hsl(var(--on-warning));
+  --color-on-success: hsl(var(--on-success));
+  --color-on-info: hsl(var(--on-info));
+  --color-accent-text: hsl(var(--accent-text));
+  --color-danger-text: hsl(var(--danger-text));
+  --color-warning-text: hsl(var(--warning-text));
+  --color-success-text: hsl(var(--success-text));
+  --color-info-text: hsl(var(--info-text));
+  --color-ring: hsl(var(--ring));
+  --color-overlay: hsl(var(--overlay));
+
+  /* The app's real type scale is 9/10/11px micro-labels (1,000+ uses of
+     text-[Npx]). Name them. 12px and up stay on Tailwind's text-xs...text-xl. */
+  --text-nano: 0.5625rem;
+  --text-nano--line-height: 0.75rem;
+  --text-micro: 0.625rem;
+  --text-micro--line-height: 0.875rem;
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1rem;
+
+  --shadow-pop: var(--ds-shadow-pop);
+  --shadow-modal: var(--ds-shadow-modal);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Keyboard focus. One ring, everywhere. Components opt in with .ds-focus. */
+.ds-focus:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+@keyframes ds-shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes ds-dialog-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ds-spin { animation: ds-spin 0.8s linear infinite; }
+.ds-skeleton { animation: ds-shimmer 1.6s ease-in-out infinite; }
+.ds-dialog { animation: ds-dialog-in var(--duration-base) var(--ease-out-expo); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-spin { animation-duration: 2.4s; }
+  .ds-skeleton, .ds-dialog { animation: none; }
+}

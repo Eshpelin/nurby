@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../design/tokens.css";
 
 /* Geist remains the primary UI font, but is checked into the application so
    a production build never depends on a font CDN. Each family falls back to
