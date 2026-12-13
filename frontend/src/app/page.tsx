@@ -62,7 +62,7 @@ function DashboardContent() {
   const { authFetch, token, user } = useAuth();
   const t = (key: string, values?: Record<string, string | number>) => translate(user?.locale, key, values);
   const { status: wsStatus, subscribe } = useWebSocket();
-  const { down: workersDown, degraded: degradedComponents, hasRealCameras } = useWorkerHealth();
+  const { down: workersDown, degraded: degradedComponents, hasRealCameras, camerasOffline, camerasEnabled } = useWorkerHealth();
   const searchParams = useSearchParams();
   const initialCamera = searchParams.get("camera");
   const [searchHint, setSearchHint] = useState(() => SEARCH_HINTS[Math.floor(Math.random() * SEARCH_HINTS.length)]);
@@ -992,6 +992,8 @@ function DashboardContent() {
               wsStatus: "connected",
               aiOffline: false,
               hasRealCameras,
+              camerasOffline,
+              camerasEnabled,
             })}
           />
           {/* Setup guidance moved off the dashboard body into the corner

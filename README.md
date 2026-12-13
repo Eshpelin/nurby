@@ -3,7 +3,7 @@
 
 An open-source AI layer for your security cameras. Nurby turns raw video into people, journeys, events, and answers, on hardware you own. Use it as a self-hosted NVR with built-in vision intelligence, or as an AI-native companion to Frigate, Blue Iris, and Scrypted.
 
-Point it at any IP camera and a vision model of your choice (local or cloud). Ask "where was the dog last night" in plain language, wire a rule that flashes a siren when a stranger appears after 10pm, and keep every frame on your own hardware.
+Point it at any IP camera. Add a vision model of your choice (local or cloud) if you want scene descriptions and plain-language answers; person, vehicle and face detection, recording, and rules run without one, on a CPU. Ask "where was the dog last night" in plain language, wire a rule that flashes a siren when a stranger appears after 10pm, and keep every frame on your own hardware.
 
 Privacy first. Provider agnostic. CPU friendly. Yours to run and modify.
 
@@ -181,7 +181,7 @@ This downloads the detection, face, and license-plate models once (about 430 MB)
 docker compose up --build
 ```
 
-The first time, this downloads and assembles everything. It can take **5 to 15 minutes** and print a lot of text. That is expected, and only happens once. Later starts take seconds. When it settles and stops scrolling, Nurby is running. Leave this terminal window open while you use it.
+The first time, this downloads and assembles everything. It can take **5 to 20 minutes** (longer on a slow connection) and print a lot of text. That is expected, and only happens once. Later starts take seconds. When it settles and stops scrolling, Nurby is running. Leave this terminal window open while you use it.
 
 ### Step 6. Open Nurby
 
@@ -344,7 +344,7 @@ A four-layer pipeline runs as services in one Docker Compose stack:
 
 - Docker and Docker Compose (the supported way to run the full stack).
 - About 4 GB RAM free for a small setup. More if you run larger local vision models.
-- A vision model. Either Ollama on the host for fully local inference, or an API key for OpenAI, Anthropic, or Gemini.
+- **No vision model is required.** Detection, face and plate recognition, recording, rules, and alerts all run on the CPU without one. A vision model is optional and only adds scene descriptions, Ask Nurby, and AI digests. If you want one, use Ollama on the host for fully local inference, or an API key for OpenAI, Anthropic, or Gemini.
 - For local development. Python 3.11+, Node.js 20+, and PostgreSQL 15+ with the pgvector extension.
 
 GPU is optional. The perception pipeline is tuned to run on CPU.

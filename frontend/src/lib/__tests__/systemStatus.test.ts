@@ -67,3 +67,23 @@ describe("computeSystemStatus", () => {
     expect(s.label).toBe("Not recording");
   });
 });
+
+describe("computeSystemStatus: unreachable cameras", () => {
+  it("is not 'All systems live' when the only camera cannot be reached", () => {
+    const s = computeSystemStatus({ ...base, camerasOffline: ["Demo Camera"], camerasEnabled: 1 });
+    expect(s.level).toBe("down");
+    expect(s.label).toBe("Camera offline");
+    expect(s.detail).toMatch(/Demo Camera can't be reached/);
+  });
+
+  it("warns, not alarms, when only some cameras are unreachable", () => {
+    const s = computeSystemStatus({ ...base, camerasOffline: ["Porch"], camerasEnabled: 3 });
+    expect(s.level).toBe("warn");
+    expect(s.label).toBe("Camera offline");
+  });
+
+  it("stays healthy when every camera is reachable", () => {
+    const s = computeSystemStatus({ ...base, camerasOffline: [], camerasEnabled: 2 });
+    expect(s.label).toBe("All systems live");
+  });
+});

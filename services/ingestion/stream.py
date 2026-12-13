@@ -161,6 +161,17 @@ def _encode_jpeg(frame) -> bytes | None:
         return None
 
 
+
+def paces_to_declared_fps(stream_type: str) -> bool:
+    """Whether frames from this source type must be paced to the clip's FPS.
+
+    OpenCV reads a file as fast as the CPU allows. Every "file" camera is a
+    finite clip (local path or remote http(s) URL), so it is paced to act like
+    a live camera. Network streams are governed by the camera itself.
+    """
+    return stream_type == STREAM_TYPE_FILE
+
+
 class StreamWorker:
     def __init__(
         self,
@@ -482,11 +493,11 @@ class StreamWorker:
         # offline. Pace local file sources at their declared FPS so they act
         # like deterministic CCTV inputs while network streams remain
         # governed by the source itself.
-        pace_local_file = (
-            self.stream_type == STREAM_TYPE_FILE
-            and isinstance(self.stream_url, str)
-            and not self.stream_url.startswith(("http://", "https://", "rtsp://"))
-        )
+        # A "file" camera is a finite clip wherever it lives. Remote http(s)
+        # clips (the built-in demo camera is one) used to be excluded, so they
+        # decoded flat out: ~13 cores for one camera, and the clip "ended"
+        # every ~40 s, flapping the camera offline in a reconnect loop.
+        pace_local_file = paces_to_declared_fps(self.stream_type)
         file_started_at = time.monotonic()
 
         # Drop any pre-roll temp segments left behind by a prior crash so they

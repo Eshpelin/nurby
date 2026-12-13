@@ -269,6 +269,11 @@ services:
       # to ffmpeg, so a browser-like UA lets those URLs stream. Harmless for
       # real RTSP/ONVIF cameras.
       OPENCV_FFMPEG_CAPTURE_OPTIONS: "user_agent;Mozilla/5.0"
+      # OpenCV bundles its own ffmpeg that does not look in the system CA
+      # directories, so every https:// source (the demo camera, hosted clips)
+      # failed with "certificate verify failed" inside the container. Point it
+      # at the Debian bundle. Harmless for RTSP/ONVIF cameras.
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
     volumes:
       - ${NURBY_RECORDINGS_VOLUME:-recordings}:/data/recordings
       - ${NURBY_THUMBNAILS_VOLUME:-thumbnails}:/data/thumbnails
@@ -312,6 +317,11 @@ services:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
       # Browser-like UA so hosted demo clips on stock-video CDNs stream.
       OPENCV_FFMPEG_CAPTURE_OPTIONS: "user_agent;Mozilla/5.0"
+      # OpenCV bundles its own ffmpeg that does not look in the system CA
+      # directories, so every https:// source (the demo camera, hosted clips)
+      # failed with "certificate verify failed" inside the container. Point it
+      # at the Debian bundle. Harmless for RTSP/ONVIF cameras.
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
     volumes:
       - ${NURBY_RECORDINGS_VOLUME:-recordings}:/data/recordings
       - ${NURBY_THUMBNAILS_VOLUME:-thumbnails}:/data/thumbnails

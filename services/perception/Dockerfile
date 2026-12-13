@@ -8,6 +8,9 @@ WORKDIR /app
 # the whole ML stack. Bump the network timeout for flaky/slow mirrors.
 ENV PIP_DEFAULT_TIMEOUT=120
 
+# OpenCV's bundled ffmpeg ignores the system CA store unless told where it is.
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+
 # ffmpeg is required for the conversation-anchored clip builder
 # (slices an mp4 covering the conversation window from the matching
 # Recording row). libgl/libglib are needed by opencv-python-headless
@@ -61,6 +64,15 @@ RUN --mount=type=cache,target=/root/.cache/pip pip install easyocr
 # context. EasyOCR otherwise downloads them from github release-assets, which
 # fails TLS here and on offline hosts. Reader() reads ~/.EasyOCR/model.
 COPY services/perception/models/easyocr/ /root/.EasyOCR/model/
+
+# Bake the CLIP ViT-B-32 weights (~600 MB) used for plateless vehicle
+# re-identification and the VLM boring-scene gate. Without this the model
+# downloads from HuggingFace the first time a car is seen, which needs
+# network and used to stall the pipeline for minutes. Non-fatal: if the
+# build host cannot reach HuggingFace the image still builds, and the
+# runtime loads the model in the background instead.
+RUN python -c "import open_clip; open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')" \
+    || echo "CLIP prebake skipped (loads in the background at first use)"
 
 COPY shared/ shared/
 # One copy of the whole services tree. The previous per-package

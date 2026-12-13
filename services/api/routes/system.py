@@ -429,11 +429,31 @@ async def get_health(
     # banner using this instead of hiding real outages.
     from services.api.routes.cameras import resolve_demo_video_url
 
-    camera_rows = (await db.execute(select(Camera.stream_type, Camera.stream_url))).all()
+    camera_rows = (
+        await db.execute(
+            select(
+                Camera.name,
+                Camera.stream_type,
+                Camera.stream_url,
+                Camera.status,
+                Camera.enabled,
+            )
+        )
+    ).all()
     _demo_url = resolve_demo_video_url()
     has_real_cameras = any(
         not (c.stream_type == "file" and c.stream_url == _demo_url) for c in camera_rows
     )
+    # Enabled cameras the ingestion worker cannot currently open. The worker
+    # heartbeat can be perfectly healthy while every camera is unreachable
+    # (e.g. a stream that fails TLS), and the dashboard used to say "All
+    # systems live" while nothing was being recorded.
+    enabled_cameras = [c for c in camera_rows if c.enabled]
+    cameras_offline = [
+        {"name": c.name}
+        for c in enabled_cameras
+        if c.status == "offline"
+    ]
 
     # Functional component health rides along too: a worker can be alive while
     # its pipeline is silently broken (model failed to load, every write
@@ -454,6 +474,8 @@ async def get_health(
     return {
         "degraded": degraded,
         "has_real_cameras": has_real_cameras,
+        "cameras_offline": cameras_offline,
+        "cameras_enabled": len(enabled_cameras),
         "cpu_percent": round(cpu, 1),
         "cpu_count": psutil.cpu_count(logical=True),
         "load_avg": load_avg,
