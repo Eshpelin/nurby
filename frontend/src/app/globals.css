@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "../design/tokens.css";
+@import "../design/theme.css";
 
 /* Geist remains the primary UI font, but is checked into the application so
    a production build never depends on a font CDN. Each family falls back to
@@ -19,34 +21,8 @@
   font-display: swap;
 }
 
-:root {
-  --background: 0 0% 7.5%;
-  --foreground: 0 0% 98%;
-  --card: 0 0% 9%;
-  --card-elevated: 0 0% 11%;
-  --border: 0 0% 18%;
-  --border-subtle: 0 0% 14%;
-  --muted: 0 0% 18%;
-  --muted-foreground: 0 0% 72%;
-  --accent: 142 71% 45%;
-  --accent-foreground: 0 0% 98%;
-  --danger: 0 72% 51%;
-  --warning: 38 92% 50%;
-}
 
 @theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-elevated: hsl(var(--card-elevated));
-  --color-border: hsl(var(--border));
-  --color-border-subtle: hsl(var(--border-subtle));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-danger: hsl(var(--danger));
-  --color-warning: hsl(var(--warning));
   --font-sans: "Geist Local", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Local", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }

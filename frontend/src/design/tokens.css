@@ -1,0 +1,107 @@
+/*
+ * Nurby design tokens.
+ *
+ * Source of truth for color roles, layers, shadows and motion. Plain CSS
+ * custom properties: no Tailwind, no framework, so any site can import this
+ * one file (see README "Reusing on another site"). Imported by the app
+ * through globals.css. Values are mirrored in tokens.ts, and
+ * design/__tests__/tokens.test.ts fails if the two drift or if a
+ * foreground/background pair drops below WCAG AA.
+ *
+ * Color tokens are bare HSL triplets ("h s% l%") so they work with
+ * hsl(var(--x)) and, in Tailwind, with opacity modifiers (bg-danger/10).
+ *
+ * Dark is the default (:root). Light is opt-in per subtree with `.light`.
+ */
+
+:root {
+  /* Base (dark) */
+  --background: 0 0% 7.5%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 9%;
+  --card-elevated: 0 0% 11%;
+  --border: 0 0% 18%;
+  --border-subtle: 0 0% 14%;
+  --muted: 0 0% 18%;
+  --muted-foreground: 0 0% 72%;
+  --accent: 142 71% 45%;
+  --accent-foreground: 0 0% 98%;
+  --danger: 0 72% 51%;
+  --warning: 38 92% 50%;
+
+  /* ── Status roles (dark theme) ───────────────────────────────────
+     <role>        solid fill (buttons, dots, meters)
+     on-<role>     text/icon that sits ON the solid fill
+     <role>-text   text/icon that sits on the page or on a /10-/20 tint */
+  --success: 142 71% 45%;
+  --info: 199 89% 48%;
+
+  --on-accent: 0 0% 5%;
+  --on-danger: 0 0% 98%;
+  --on-warning: 0 0% 5%;
+  --on-success: 0 0% 5%;
+  --on-info: 0 0% 5%;
+
+  --accent-text: 142 69% 58%;
+  --danger-text: 0 91% 71%;
+  --warning-text: 43 96% 56%;
+  --success-text: 142 69% 58%;
+  --info-text: 199 95% 74%;
+
+  --ring: 142 71% 45%;
+  --overlay: 0 0% 0%;
+
+  /* ── Layers ─────────────────────────────────────────────────────
+     Replaces the ad-hoc z-10/50/60/90/100/110 scatter. Use as z-(--z-modal). */
+  --z-sticky: 20;
+  --z-dropdown: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 80;
+  --z-tooltip: 90;
+
+  /* ── Shadows ────────────────────────────────────────────────── */
+  --ds-shadow-pop: 0 4px 16px -4px rgb(0 0 0 / 0.45);
+  --ds-shadow-modal: 0 24px 64px -16px rgb(0 0 0 / 0.65);
+
+  /* ── Motion ─────────────────────────────────────────────────── */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 340ms;
+}
+
+/* Light theme. Apply to <html> or any wrapper; every token flips. */
+.light {
+  --background: 0 0% 98%;
+  --foreground: 0 0% 9%;
+  --card: 0 0% 100%;
+  --card-elevated: 0 0% 100%;
+  --border: 0 0% 86%;
+  --border-subtle: 0 0% 92%;
+  --muted: 0 0% 94%;
+  --muted-foreground: 0 0% 38%;
+  --accent: 142 72% 29%;
+  --accent-foreground: 0 0% 100%;
+  --danger: 0 72% 45%;
+  --warning: 38 92% 50%;
+  --success: 142 72% 29%;
+  --info: 201 90% 34%;
+
+  --on-accent: 0 0% 100%;
+  --on-danger: 0 0% 100%;
+  --on-warning: 0 0% 9%;
+  --on-success: 0 0% 100%;
+  --on-info: 0 0% 100%;
+
+  --accent-text: 142 72% 24%;
+  --danger-text: 0 72% 38%;
+  --warning-text: 30 90% 29%;
+  --success-text: 142 72% 24%;
+  --info-text: 201 90% 28%;
+
+  --ring: 142 72% 29%;
+  --overlay: 0 0% 0%;
+
+  --ds-shadow-pop: 0 4px 16px -4px rgb(0 0 0 / 0.14);
+  --ds-shadow-modal: 0 24px 64px -16px rgb(0 0 0 / 0.28);
+}
