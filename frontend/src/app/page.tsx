@@ -54,6 +54,7 @@ import { StorageLowSpaceBanner } from "@/components/settings/StorageLocation";
 import { computeSystemStatus } from "@/lib/systemStatus";
 import { PROVIDERS_CHANGED_EVENT } from "@/lib/providers-changed";
 import { translate } from "@/lib/i18n";
+import { HomeScreen } from "@/components/home/HomeScreen";
 
 // ── Main unified page ──
 
@@ -959,7 +960,12 @@ function DashboardContent() {
             </>
           )}
         </p>
-        <HouseholdModeControl inline />
+        <div className="flex items-center gap-3">
+          <a href="/?layout=new" className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+            {t("home.back_to_new")}
+          </a>
+          <HouseholdModeControl inline />
+        </div>
       </div>
 
       {widgetBuilder.open && (
@@ -2208,11 +2214,29 @@ function DashboardContent() {
   );
 }
 
+const LAYOUT_KEY = "nurby_home_layout";
+
 export default function HomePage() {
-  const { authFetch } = useAuth();
+  // The redesigned home is the default. The previous dashboard stays
+  // available (`?layout=classic`, or the link in the More dialog) until we
+  // are sure nothing is missed. The choice is remembered per browser.
+  const [layout, setLayout] = useState<"new" | "classic" | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("layout");
+    let stored: string | null = null;
+    try { stored = localStorage.getItem(LAYOUT_KEY); } catch { /* ignore */ }
+    const pick = q === "classic" || q === "new" ? q : stored === "classic" ? "classic" : "new";
+    if (q === "classic" || q === "new") { try { localStorage.setItem(LAYOUT_KEY, q); } catch { /* ignore */ } }
+    setLayout(pick);
+  }, []);
+  const choose = (next: "new" | "classic") => {
+    try { localStorage.setItem(LAYOUT_KEY, next); } catch { /* ignore */ }
+    setLayout(next);
+  };
+  if (layout === null) return null;
   return (
     <Suspense>
-      <DashboardContent />
+      {layout === "classic" ? <DashboardContent /> : <HomeScreen onClassic={() => choose("classic")} />}
     </Suspense>
   );
 }
