@@ -37,6 +37,7 @@ from shared.models import (
     Notification,
     Observation,
     Person,
+    Rule,
     Transcript,
     User,
 )
@@ -390,6 +391,10 @@ def _incident_review_reason(
     return False, "Recorded camera activity"
 
 
+def _sightings_text(count: int) -> str:
+    return f"{count} related sighting{'' if count == 1 else 's'}"
+
+
 def _item(
     *,
     source_type: str,
@@ -501,7 +506,7 @@ async def list_review_items(
                 status="rejected" if status == "dismissed" else status,
                 priority="high" if actionable else "normal",
                 title="Incident needs review" if actionable else "Incident history",
-                summary=f"{reason}. {incident.summary_text or f'{incident.occurrence_count} related sightings'}",
+                summary=f"{reason}. {incident.summary_text or _sightings_text(incident.occurrence_count)}",
                 created_at=incident.created_at,
                 updated_at=incident.last_seen_at,
                 camera_id=incident.camera_id,
@@ -522,6 +527,15 @@ async def list_review_items(
             Event.camera_id,
         )
         events = (await db.execute(query.limit(250))).scalars().all()
+        rule_ids = {e.rule_id for e in events if e.rule_id}
+        rule_names = {}
+        if rule_ids:
+            rule_names = {
+                rid: name
+                for rid, name in (await db.execute(
+                    select(Rule.id, Rule.name).where(Rule.id.in_(rule_ids))
+                )).all()
+            }
         for event in events:
             is_health = (event.payload or {}).get("event_kind") == "camera_status"
             event_kind = "camera_health" if is_health else "alert"
@@ -535,7 +549,11 @@ async def list_review_items(
                 status="resolved" if acknowledged else "open",
                 priority="high" if event.severity == "alert" else "normal",
                 title="Camera health alert" if is_health else "Alert needs review",
-                summary=(event.payload or {}).get("reason") or "A rule fired and needs review",
+                summary=(
+                    (event.payload or {}).get("reason")
+                    or rule_names.get(event.rule_id)
+                    or "A rule fired and needs review"
+                ),
                 created_at=event.fired_at,
                 updated_at=event.fired_at,
                 camera_id=event.camera_id,

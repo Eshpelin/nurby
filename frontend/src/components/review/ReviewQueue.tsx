@@ -150,6 +150,29 @@ const RECOMMENDATION_LABEL_KEY: Record<string, string> = {
   review_conflict: "review.recommend_review_conflict",
 };
 
+/** How many items the queue shows before the rest are tucked away. */
+export const QUEUE_PREVIEW_LIMIT = 5;
+
+/**
+ * What to show in the queue. Collapsed, only items that need attention
+ * (unread), capped, plus the focused item if the page was opened to it.
+ * Expanded, everything. The full list is one click away, not gone; the point
+ * is that a long history must not push the alert list off the first screen.
+ */
+export function selectQueueItems<T extends { id: string; unread: boolean }>(
+  items: T[],
+  expanded: boolean,
+  focusId?: string | null,
+  limit: number = QUEUE_PREVIEW_LIMIT,
+): T[] {
+  if (expanded) return items;
+  const attention = items.filter((i) => i.unread).slice(0, limit);
+  const focused = focusId
+    ? items.find((i) => i.id === focusId || (i as { source_id?: string }).source_id === focusId)
+    : undefined;
+  return focused && !attention.includes(focused) ? [focused, ...attention] : attention;
+}
+
 export function ReviewQueue({ onOpenEvent, focusId, cameraId }: ReviewQueueProps) {
   const { authFetch, token, user } = useAuth();
   const t = useCallback(
@@ -174,6 +197,7 @@ export function ReviewQueue({ onOpenEvent, focusId, cameraId }: ReviewQueueProps
   const [showArchived, setShowArchived] = useState(false);
   const [filter, setFilter] = useState<ReviewFilter>("all");
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -312,6 +336,8 @@ export function ReviewQueue({ onOpenEvent, focusId, cameraId }: ReviewQueueProps
     }
   };
 
+  const shownItems = selectQueueItems(items, expanded, focusId);
+
   return (
     <section className="mb-5 rounded-lg border border-border bg-card/50" aria-labelledby="review-queue-heading">
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
@@ -365,8 +391,12 @@ export function ReviewQueue({ onOpenEvent, focusId, cameraId }: ReviewQueueProps
       ) : items.length === 0 ? (
         <p className="px-4 py-5 text-xs text-muted-foreground">{t("review.empty")}</p>
       ) : (
+        <>
+        {shownItems.length === 0 && (
+          <p className="px-4 py-5 text-xs text-muted-foreground">{t("review.all_clear")}</p>
+        )}
         <ul className="divide-y divide-border">
-          {items.map((item) => (
+          {shownItems.map((item) => (
             <li key={item.id} className={`flex items-start gap-3 px-4 py-3 ${item.unread ? "bg-accent/5" : ""}`}>
               <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${item.priority === "high" ? "bg-red-400" : "bg-accent"}`} aria-hidden="true" />
               <div className="min-w-0 flex-1">
@@ -768,6 +798,14 @@ export function ReviewQueue({ onOpenEvent, focusId, cameraId }: ReviewQueueProps
             </li>
           ))}
         </ul>
+        {(expanded || items.length > shownItems.length) && (
+          <div className="border-t border-border px-4 py-2">
+            <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="text-xs text-accent underline underline-offset-2 hover:opacity-80">
+              {expanded ? t("review.show_less") : t("review.show_all", { count: items.length })}
+            </button>
+          </div>
+        )}
+        </>
       )}
     </section>
   );
