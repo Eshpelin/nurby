@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { extractApiError } from "@/lib/api-error";
 import { translate, type Locale } from "@/lib/i18n";
+import { Button } from "@/design";
 
 interface ImportCamera {
   key: string;
@@ -95,7 +96,7 @@ export default function FrigateImportPanel({ onImported }: { onImported: () => v
   }
 
   const inputClass =
-    "w-full rounded-md border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary";
+    "w-full rounded-md border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent";
 
   if (result?.created !== undefined) {
     const skipped = result.cameras.filter((c) => !c.created);
@@ -133,7 +134,7 @@ export default function FrigateImportPanel({ onImported }: { onImported: () => v
         </>
       )}
 
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
       {result && (
         <div className="space-y-3">
@@ -152,9 +153,9 @@ export default function FrigateImportPanel({ onImported }: { onImported: () => v
                   />
                 </label>
               ))}
-              <button type="button" disabled={busy} onClick={() => run(false)} className="px-3 py-1.5 text-xs rounded-md border border-border hover:bg-muted transition-colors">
+              <Button variant="outline" size="xs" disabled={busy} onClick={() => run(false)}>
                 {t("frigate_import.apply_values")}
-              </button>
+              </Button>
             </div>
           )}
           <ul className="space-y-2">
@@ -173,10 +174,10 @@ export default function FrigateImportPanel({ onImported }: { onImported: () => v
                         {c.already_exists
                           ? <span className="text-muted-foreground">{t("frigate_import.exists")}</span>
                           : !c.ok
-                            ? <span className="text-destructive">{c.problem}</span>
+                            ? <span className="text-danger">{c.problem}</span>
                             : c.missing_secrets.length > 0
-                              ? <span className="text-amber-500">{t("frigate_import.needs_secret")}</span>
-                              : <span className="text-primary">{t("frigate_import.ready")}</span>}
+                              ? <span className="text-warning">{t("frigate_import.needs_secret")}</span>
+                              : <span className="text-success">{t("frigate_import.ready")}</span>}
                       </span>
                       {[...c.notes, ...c.not_imported.map((n) => `${t("frigate_import.not_copied")}: ${n}`)].map((n, i) => (
                         <span key={i} className="block text-xs text-muted-foreground mt-0.5">{n}</span>
@@ -195,17 +196,17 @@ export default function FrigateImportPanel({ onImported }: { onImported: () => v
 
       <div className="flex justify-end gap-2">
         {!result ? (
-          <button type="button" disabled={busy || !config.trim()} onClick={() => run(false)} className="px-3 py-1.5 text-sm rounded-md bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity">
+          <Button variant="primary" size="md" disabled={busy || !config.trim()} onClick={() => run(false)}>
             {busy ? t("frigate_import.reading") : t("frigate_import.preview")}
-          </button>
+          </Button>
         ) : (
           <>
-            <button type="button" disabled={busy} onClick={() => { setResult(null); setError(null); }} className="px-3 py-1.5 text-sm rounded-md border border-border hover:bg-muted transition-colors">
+            <Button variant="outline" size="md" disabled={busy} onClick={() => { setResult(null); setError(null); }}>
               {t("frigate_import.start_over")}
-            </button>
-            <button type="button" disabled={busy || picked.size === 0} onClick={() => run(true)} className="px-3 py-1.5 text-sm rounded-md bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity">
+            </Button>
+            <Button variant="primary" size="md" disabled={busy || picked.size === 0} onClick={() => run(true)}>
               {busy ? t("frigate_import.importing") : t("frigate_import.import", { count: picked.size })}
-            </button>
+            </Button>
           </>
         )}
       </div>

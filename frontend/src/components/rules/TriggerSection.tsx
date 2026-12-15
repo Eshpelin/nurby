@@ -239,7 +239,7 @@ export function TriggerSection(props: TriggerSectionProps) {
           type="button"
           onClick={() => setMoreOpen((v) => !v)}
           aria-expanded={moreOpen}
-          className="text-xs text-primary underline underline-offset-2 hover:opacity-80 transition-opacity"
+          className="text-xs text-accent underline underline-offset-2 hover:opacity-80 transition-opacity"
         >
           {moreOpen ? t("rules.trigger.fewer") : t("rules.trigger.more", { count: hiddenCount })}
         </button>
