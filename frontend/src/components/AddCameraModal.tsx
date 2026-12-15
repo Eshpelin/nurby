@@ -7,6 +7,8 @@ import { useWebcamPublisher, listVideoDevices } from "@/lib/webcam-publisher";
 import { STREAM_TYPES } from "@/lib/camera-types";
 import type { StreamType, DiscoveredDevice, DiscoveredOnvifDevice, ModalTab } from "@/lib/camera-types";
 import CameraBrandHelp from "@/components/CameraBrandHelp";
+import FrigateImportPanel from "@/components/FrigateImportPanel";
+import { notifyCamerasChanged } from "@/lib/useWorkerHealth";
 import { extractApiError } from "@/lib/api-error";
 import { translate, type Locale } from "@/lib/i18n";
 
@@ -307,6 +309,7 @@ export function AddCameraModal({ onClose, onSuccess, initialStreamType, embedded
         const body = await res.json().catch(() => null);
         throw new Error(extractApiError(body, `Request failed with status ${res.status}`));
       }
+      notifyCamerasChanged();
       onSuccess();
     } catch (err) {
       setError(err instanceof Error ? err.message : t("camera_add.error_add"));
@@ -419,6 +422,7 @@ export function AddCameraModal({ onClose, onSuccess, initialStreamType, embedded
         stopPublish(created.id);
         throw err;
       }
+      notifyCamerasChanged();
       onSuccess();
     } catch (err) {
       setError(err instanceof Error ? err.message : t("camera_add.error_webcam"));
@@ -526,7 +530,14 @@ export function AddCameraModal({ onClose, onSuccess, initialStreamType, embedded
             </svg>
             {t("camera_add.scan")}
           </button>
+          <button type="button" onClick={() => setActiveTab("frigate")}
+            className={`flex-1 px-3 py-1.5 text-sm rounded transition-colors ${activeTab === "frigate" ? "bg-card-elevated text-foreground font-medium shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+            {t("camera_add.frigate")}
+          </button>
         </div>
+
+        {/* Switch from Frigate tab */}
+        {activeTab === "frigate" && <FrigateImportPanel onImported={() => { notifyCamerasChanged(); onSuccess(); }} />}
 
         {/* Scan Network tab */}
         {activeTab === "scan" && (

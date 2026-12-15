@@ -54,4 +54,4 @@ export interface DiscoveredOnvifDevice {
   already_added: boolean;
 }
 
-export type ModalTab = "manual" | "scan";
+export type ModalTab = "manual" | "scan" | "frigate";

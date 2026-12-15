@@ -1069,6 +1069,83 @@ def resolve_demo_video_url() -> str:
     return os.environ.get("NURBY_DEMO_VIDEO_URL", DEMO_VIDEO_FALLBACK_URL)
 
 
+def _redact_import(parsed: dict) -> dict:
+    """Never echo camera passwords back to the browser."""
+    for cam in parsed["cameras"]:
+        payload = cam.get("payload")
+        if payload and "password" in payload:
+            cam["payload"] = {k: v for k, v in payload.items() if k != "password"}
+            cam["payload"]["has_password"] = True
+    return parsed
+
+
+class FrigateImportRequest(BaseModel):
+    config: str
+    # Values for ``{FRIGATE_*}`` placeholders, which live in Frigate's
+    # container environment and cannot be read from the config itself.
+    secrets: dict[str, str] = {}
+    apply: bool = False
+    # Camera keys (as in the Frigate config) to import. Omit for all.
+    only: list[str] | None = None
+
+
+@router.post("/import/frigate")
+async def import_frigate_cameras(
+    body: FrigateImportRequest,
+    request: Request = None,
+    current_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Preview, then import, the cameras in a pasted Frigate ``config.yml``.
+
+    With ``apply`` false this only reports what would come across. With
+    ``apply`` true it creates each selected camera that translated cleanly,
+    skipping any that already exist (same name or same stream address).
+    """
+    from services.api.frigate_import import FrigateImportError, parse_frigate_config
+
+    try:
+        parsed = parse_frigate_config(body.config, body.secrets)
+    except FrigateImportError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+    existing = (await db.execute(select(Camera.name, Camera.stream_url))).all()
+    names = {(n or "").strip().lower() for n, _ in existing}
+    urls = {u for _, u in existing if u}
+
+    for cam in parsed["cameras"]:
+        payload = cam["payload"]
+        cam["already_exists"] = bool(
+            payload
+            and (
+                payload["name"].strip().lower() in names
+                or payload["stream_url"] in urls
+            )
+        )
+        cam["created"] = False
+
+    if not body.apply:
+        return _redact_import(parsed)
+
+    selected = set(body.only) if body.only is not None else None
+    for cam in parsed["cameras"]:
+        if selected is not None and cam["key"] not in selected:
+            continue
+        if not cam["ok"] or cam["missing_secrets"] or cam["already_exists"]:
+            continue
+        try:
+            create = CameraCreate(**cam["payload"])
+        except Exception as exc:  # validation: leave the camera reported, not created
+            cam["ok"] = False
+            cam["problem"] = f"Nurby rejected this camera's settings: {exc}"
+            continue
+        created = await create_camera(create, request, current_user, db)
+        cam["created"] = True
+        cam["camera_id"] = str(created["id"])
+    parsed["created"] = sum(1 for c in parsed["cameras"] if c["created"])
+    return _redact_import(parsed)
+
+
 @router.post("/demo", status_code=201)
 async def create_demo_camera(request: Request = None, _current_user: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
     """Create a ready-to-use demo camera that streams looping sample
