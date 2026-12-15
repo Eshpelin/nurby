@@ -3,6 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 
+/** Fired when cameras are added so health-derived UI (the top-bar status pill)
+ * updates now instead of on the next 20s poll. */
+export const CAMERAS_CHANGED_EVENT = "nurby:cameras-changed";
+
+export function notifyCamerasChanged(): void {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(CAMERAS_CHANGED_EVENT));
+}
+
 interface Workers {
   ingestion: boolean;
   perception: boolean;
@@ -83,7 +91,11 @@ export function useWorkerHealth(): {
     if (!token) return;
     load();
     const id = setInterval(load, 20000);
-    return () => clearInterval(id);
+    window.addEventListener(CAMERAS_CHANGED_EVENT, load);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener(CAMERAS_CHANGED_EVENT, load);
+    };
   }, [token, load]);
 
   const down = useMemo(() => {
