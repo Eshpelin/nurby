@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { buildRuleSummary, describeTrigger, type Camera, type Rule } from "./types";
+import { buildRuleSummary, describeTrigger, ruleDeliveryChannels, type Camera, type Rule } from "./types";
 import {
   modeGateLabel,
   modePausedLabel,
@@ -284,6 +284,20 @@ export function RuleCard({
       <div className="mt-2 text-xs italic text-muted-foreground/80 leading-relaxed">
         {buildRuleSummary(rule, cameras)}
       </div>
+      {!rule.is_system && (
+        <div className="mt-1.5 text-[11px] text-muted-foreground">
+          {(() => {
+            const channels = ruleDeliveryChannels(rule);
+            if (channels.length === 0) return <span className="text-warning">{t("rules.card.delivers_nowhere")}</span>;
+            return (
+              <>
+                <span className="text-muted-foreground/60">{t("rules.card.delivers_via")}:</span>{" "}
+                {channels.map((c) => t(`rules.card.channel_${c}`)).join(", ")}
+              </>
+            );
+          })()}
+        </div>
+      )}
       {work && (
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
           <span className="text-muted-foreground/60">{t("rules.card.last_7_days")}:</span>

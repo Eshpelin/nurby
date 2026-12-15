@@ -1358,6 +1358,27 @@ export function availableVarsBefore(
   return out;
 }
 
+/** Action types that put something in front of a person or another system. */
+const DELIVERY_ACTIONS = ["notify", "email", "telegram", "webhook", "api_call", "broadcast"] as const;
+export type DeliveryChannel = (typeof DELIVERY_ACTIONS)[number];
+
+/**
+ * Where a rule's alert goes, in the order its actions run, without repeats.
+ * AI steps (verify, VLM) are not delivery and are left out. Empty means the
+ * rule does not notify anyone, which is worth saying on the card.
+ */
+export function ruleDeliveryChannels(rule: { actions: Record<string, unknown> | Record<string, unknown>[] }): DeliveryChannel[] {
+  const list = Array.isArray(rule.actions) ? rule.actions : rule.actions ? [rule.actions] : [];
+  const seen: DeliveryChannel[] = [];
+  for (const action of list) {
+    const type = (action as { type?: unknown })?.type;
+    if (typeof type === "string" && (DELIVERY_ACTIONS as readonly string[]).includes(type) && !seen.includes(type as DeliveryChannel)) {
+      seen.push(type as DeliveryChannel);
+    }
+  }
+  return seen;
+}
+
 export function buildRuleSummary(rule: Rule, cameras: Camera[]): string {
   const cond = rule.conditions || {};
   const camIds = (cond.camera_ids as string[]) || (cond.camera_id ? [cond.camera_id as string] : []);
