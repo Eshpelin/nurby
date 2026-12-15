@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   TRIGGER_TYPES,
   TRIGGER_ACCENTS,
@@ -12,6 +13,26 @@ import { StyledSelect } from "./StyledSelect";
 import { GeometryEditor } from "./GeometryEditor";
 import { RulePhraseInput } from "./RulePhraseInput";
 import { translate, type Locale } from "@/lib/i18n";
+
+// Everyday triggers shown first. The rest (traffic, camera health, incidents,
+// extra audio) are specialist and sit behind a disclosure so a first rule is a
+// choice among a handful, not 28.
+export const COMMON_TRIGGERS = new Set([
+  "object_detected",
+  "face_recognized",
+  "face_unknown",
+  "motion",
+  "audio_event",
+  "loitering",
+  "line_cross",
+  "vehicle_detected",
+  "findanything",
+]);
+
+/** Which trigger cards to show. The selected trigger is never hidden. */
+export function visibleTriggerTypes<T extends { value: string }>(all: T[], selected: string, expanded: boolean): T[] {
+  return expanded || !COMMON_TRIGGERS.has(selected) ? all : all.filter((x) => COMMON_TRIGGERS.has(x.value));
+}
 
 export interface TriggerSectionProps {
   locale?: Locale;
@@ -177,6 +198,11 @@ export function TriggerSection(props: TriggerSectionProps) {
     setFormTriggerMinDistinctDays,
   } = props;
   const t = (key: string, values?: Record<string, string | number>) => translate(locale, key, values);
+  const [moreOpen, setMoreOpen] = useState(false);
+  // Never hide the trigger that is currently selected (editing a saved rule or
+  // arriving from a template that uses a specialist trigger).
+  const hiddenCount = TRIGGER_TYPES.filter((x) => !COMMON_TRIGGERS.has(x.value)).length;
+  const visibleTriggers = visibleTriggerTypes(TRIGGER_TYPES, formTriggerType, moreOpen);
 
   return (
     <fieldset className="border border-border rounded-md p-3 space-y-3">
@@ -184,7 +210,7 @@ export function TriggerSection(props: TriggerSectionProps) {
         {t("rules.trigger.when")}
       </legend>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-        {TRIGGER_TYPES.map((triggerType) => {
+        {visibleTriggers.map((triggerType) => {
           const selected = formTriggerType === triggerType.value;
           const accent = TRIGGER_ACCENTS[triggerType.accent] || TRIGGER_ACCENTS.slate;
           return (
@@ -208,6 +234,16 @@ export function TriggerSection(props: TriggerSectionProps) {
           );
         })}
       </div>
+      {COMMON_TRIGGERS.has(formTriggerType) && (
+        <button
+          type="button"
+          onClick={() => setMoreOpen((v) => !v)}
+          aria-expanded={moreOpen}
+          className="text-xs text-accent underline underline-offset-2 hover:opacity-80 transition-opacity"
+        >
+          {moreOpen ? t("rules.trigger.fewer") : t("rules.trigger.more", { count: hiddenCount })}
+        </button>
+      )}
 
       {formTriggerType === "object_detected" && (
         <div className="space-y-3">

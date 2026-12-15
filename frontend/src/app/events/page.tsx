@@ -48,6 +48,7 @@ export default function EventsPage() {
 
   const [cameras, setCameras] = useState<Camera[]>([]);
   const [rules, setRules] = useState<Rule[]>([]);
+  const [rulesLoaded, setRulesLoaded] = useState(false);
 
   const [cameraFilter, setCameraFilter] = useState(() => searchParams.get("camera_id") ?? "");
   const [ruleFilter, setRuleFilter] = useState("");
@@ -130,7 +131,10 @@ export default function EventsPage() {
           authFetch("/api/rules"),
         ]);
         if (cr.ok) setCameras(await cr.json());
-        if (rr.ok) setRules(await rr.json());
+        if (rr.ok) {
+          setRules(await rr.json());
+          setRulesLoaded(true);
+        }
       } catch {
         /* filters degrade to raw ids */
       }
@@ -415,9 +419,22 @@ export default function EventsPage() {
         <p className="text-sm text-muted-foreground py-12 text-center">{t("events.loading")}</p>
       ) : events.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border py-12 text-center">
-          <p className="text-sm text-muted-foreground">
-            {t("events.empty")}
-          </p>
+          {/* No filters narrowing the list and no rule of the user's own means
+              nothing can ever fire: say so and point at the fix, rather than
+              "no alerts match these filters" with nothing to filter. */}
+          {rulesLoaded && !cameraFilter && !ruleFilter && !ackedFilter && !rules.some((r) => !r.is_system) ? (
+            <div className="space-y-3">
+              <p className="text-sm font-medium">{t("events.empty_no_rules")}</p>
+              <p className="text-sm text-muted-foreground">{t("events.empty_no_rules_hint")}</p>
+              <a href="/rules" className="inline-flex h-9 items-center px-4 text-sm font-medium rounded-md bg-accent text-on-accent hover:bg-accent/90 transition-colors">
+                {t("events.empty_no_rules_cta")}
+              </a>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {t("events.empty")}
+            </p>
+          )}
         </div>
       ) : (
         <div className="space-y-2">
