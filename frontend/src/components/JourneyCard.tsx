@@ -7,6 +7,7 @@ import { useWSSubscribe } from "@/lib/ws";
 import { ReinterpretButton } from "@/components/ReinterpretButton";
 import { formatWith } from "@/lib/time";
 import { translate } from "@/lib/i18n";
+import { SafeImage } from "@/components/SafeImage";
 
 interface Segment {
   camera_id: string;
@@ -207,7 +208,7 @@ function SegmentChip({
     <div className="flex flex-col items-center gap-1 min-w-[6.5rem]">
       <div className="relative w-24 h-14 bg-black/50 rounded overflow-hidden border border-border/50">
         {thumb && token ? (
-          <img
+          <SafeImage
             src={`/api/observations/${thumb}/thumbnail?token=${encodeURIComponent(token)}`}
             alt=""
             className="w-full h-full object-cover"

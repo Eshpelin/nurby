@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { formatDateTime, timeAgo } from "@/lib/time";
 import { translate } from "@/lib/i18n";
+import { SafeImage } from "@/components/SafeImage";
 
 type ReviewItem = {
   id: string;
@@ -393,7 +394,7 @@ export function ReviewQueue({ onOpenEvent, focusId, cameraId }: ReviewQueueProps
                 })()}
                 {typeof item.evidence.peak_observation_id === "string" && token && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <SafeImage
                     src={`/api/observations/${item.evidence.peak_observation_id}/thumbnail?token=${encodeURIComponent(token)}`}
                     alt={t("review.incident_evidence")}
                     className="mt-2 h-16 w-24 rounded border border-border object-cover"
@@ -418,7 +419,7 @@ export function ReviewQueue({ onOpenEvent, focusId, cameraId }: ReviewQueueProps
                           <span key={sample.id} className="inline-flex items-center gap-0.5 rounded border border-border/70 p-0.5" title={new Date(sample.captured_at).toLocaleString()}>
                             <a href={thumbnailHref} target="_blank" rel="noreferrer">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={thumbnailHref} alt={t("review.recurring_sample")} className="h-10 w-10 rounded object-cover" />
+                              <SafeImage src={thumbnailHref} alt={t("review.recurring_sample")} className="h-10 w-10 rounded object-cover" />
                             </a>
                             <a
                               href={recordingContextHref(sample.captured_at, sample.camera_id)}
@@ -532,7 +533,7 @@ export function ReviewQueue({ onOpenEvent, focusId, cameraId }: ReviewQueueProps
                                     return (
                                       <a key={observationId} href={thumbnail} target="_blank" rel="noreferrer" title={t("review.open_evidence_frame")}>
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img src={thumbnail} alt={t("review.evidence_frame")} className="h-12 w-16 rounded border border-border object-cover" />
+                                        <SafeImage src={thumbnail} alt={t("review.evidence_frame")} className="h-12 w-16 rounded border border-border object-cover" />
                                       </a>
                                     );
                                   })}

@@ -7,6 +7,7 @@ import { useWSSubscribe } from "@/lib/ws";
 import { ReinterpretButton } from "@/components/ReinterpretButton";
 import { MomentModal } from "@/components/MomentModal";
 import { formatDateTime, formatWith } from "@/lib/time";
+import { SafeImage } from "@/components/SafeImage";
 
 interface IncidentObs {
   id: string;
@@ -342,7 +343,7 @@ export function IncidentCard({ incident, cameraName }: Props) {
         <div className="flex gap-3">
           {thumbId && (
             <div className="w-20 h-14 flex-shrink-0 bg-black/50 rounded overflow-hidden">
-              <img
+              <SafeImage
                 src={`/api/observations/${thumbId}/thumbnail${
                   token ? `?token=${token}` : ""
                 }`}
