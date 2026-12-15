@@ -139,6 +139,16 @@ Guardians sign in and land on the Guardian Panel at `/guardian`. A facility admi
 
 New to this kind of software? This is the whole setup. You do not need to know Docker, Python, or databases. You copy four commands, wait once, and open a web page. It runs the same way on macOS, Windows, and Linux.
 
+### The fast way: one command
+
+With Docker Desktop installed and running, this does everything below for you (download, settings, models, build, start, open the browser):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Eshpelin/nurby/main/scripts/install.sh | bash
+```
+
+It is safe to re-run, and `NURBY_DRY_RUN=1` shows what it would do without changing anything. Prefer to see each step? Follow the manual steps below.
+
 ### Step 1. Install Docker Desktop
 
 Docker is the one tool Nurby needs. It runs everything else for you (the database, the AI services, the web app) in the background so you do not install them one by one:
