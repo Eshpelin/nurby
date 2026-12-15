@@ -19,6 +19,7 @@ and code, not customer research. Treat priorities as hypotheses.
 | 2026-12-15 | **One-command installer** (`scripts/install.sh`): checks prerequisites with plain-language fixes, clones, creates `.env`, generates a persistent `JWT_SECRET`, fetches models, builds, waits for health, opens the browser. | Install was six manual steps and 5 to 20 minutes before anyone saw a camera. A persistent secret also stops sealed camera passwords breaking across restarts. |
 | 2026-12-15 | **Frigate migration guide** (`docs/migrating-from-frigate.md`) and README entry point. | The importer was undiscoverable; nothing told Frigate users it existed. |
 | 2026-12-15 | **Calm first screen**: "Secure account" is a quiet outlined button on an empty install and turns red and pulsing once the first camera exists. | A pulsing red alarm was the loudest element on the very first screen, before there was anything to protect. |
+| 2026-12-15 | **Rules UI**: new-rule trigger picker shows 9 everyday triggers with the other 20 behind "More trigger types" (auto-expands for a saved rule that uses one). Fixed the empty Rules page: the 2 built-in system rules counted as rules, so new installs never saw the template gallery or "Describe your alert". | New-rule opened on a wall of 28 equal cards, and the page that should teach rule-building showed a blank "0 rules". |
 
 ## Next, in order
 
@@ -27,9 +28,7 @@ alert feedback (`EventFeedback`, `tuning`) and no-account share links already
 exist. They are not backlog items; the open question for each is whether it
 converts, which needs usage data rather than more building.
 
-1. **Measure first-run drop-off.** The wizard, goals and activation milestones
-   exist; what is missing is a view of where installs stall (install, first
-   camera, first alert received). Without it every other priority is a guess.
+1. **Alerts and workflow UI** (current focus, per owner): rule builder polish, alert review and triage, first-alert confirmation. Found by using it; see PR history.
 2. **Blue Iris and Scrypted importers.** Same wedge as Frigate; needs real
    sample exports to build against, which I do not have. Ask for them.
 3. **Hardware sizing guidance.** "Will this run on my box?" is the first

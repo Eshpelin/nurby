@@ -231,7 +231,7 @@ export default function RulesPage() {
           <div className="w-64 hidden md:block">
             <HouseholdModeControl compact />
           </div>
-          {rules.length > 0 && (
+          {rules.some((r) => !r.is_system) && (
             <button
               onClick={() => setShowTemplates((v) => !v)}
               className="px-3 py-1.5 text-sm rounded-md border border-border hover:border-accent font-medium"
@@ -248,7 +248,7 @@ export default function RulesPage() {
         </div>
       </div>
 
-      {showTemplates && rules.length > 0 && (
+      {showTemplates && rules.some((r) => !r.is_system) && (
         <div className="mb-6 rounded-lg border border-border bg-card/50 p-4">
           <TemplateGallery
             compact
@@ -286,7 +286,7 @@ export default function RulesPage() {
             onPrefillFromPersona={openPersona}
             onCreateBlank={openCreate}
           />
-          {rules.length > 0 && (
+          {rules.some((r) => !r.is_system) && (
             <RuleEventsPanel selectedRule={selectedRule} cameras={cameras} />
           )}
         </div>
