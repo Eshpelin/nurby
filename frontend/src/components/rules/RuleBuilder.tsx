@@ -452,7 +452,7 @@ export function RuleBuilder({
       for (let i = 0; i < s.formSequenceSteps.length; i++) {
         const e = validateSeqStep(s.formSequenceSteps[i]);
         if (e) {
-          setError(`Sequence step ${i + 1}: ${e}`);
+          setError(t("rules.builder.err_step", { n: i + 1, msg: e }));
           return;
         }
       }
@@ -466,7 +466,7 @@ export function RuleBuilder({
       for (const d of [...s.formActions, ...s.formSequenceTimeoutActions]) {
         const e = validateActionDraft(d, locale);
         if (e) {
-          setError(`Action: ${e}`);
+          setError(t("rules.builder.err_action", { msg: e }));
           return;
         }
       }
@@ -487,7 +487,7 @@ export function RuleBuilder({
       if (Object.keys(errs).length > 0) {
         setCardErrors(errs);
         const first = Math.min(...Object.keys(errs).map(Number));
-        setError(`Action ${first + 1}: ${errs[first]}`);
+        setError(t("rules.builder.err_action_n", { n: first + 1, msg: errs[first] }));
         if (typeof document !== "undefined") {
           requestAnimationFrame(() => {
             document.getElementById(`rule-action-${first}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -514,7 +514,15 @@ export function RuleBuilder({
             body: JSON.stringify(body),
           });
       if (!res.ok) {
-        setError(t("rules.builder.save_failed"));
+        let reason = "";
+        try {
+          const j = await res.json();
+          const d = j?.detail;
+          reason = typeof d === "string" ? d : d?.message || "";
+        } catch {
+          // body wasn't JSON; fall back to the generic message
+        }
+        setError(reason ? `${t("rules.builder.save_failed")}: ${reason}` : t("rules.builder.save_failed"));
         return;
       }
       const enabled = (body as { enabled?: boolean }).enabled !== false;
