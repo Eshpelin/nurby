@@ -363,9 +363,10 @@ export default function TestPanel({
             )}
           </div>
 
-          <div className="text-xs font-mono text-zinc-300 whitespace-pre-wrap">
-            {testResult.reason}
-          </div>
+          {/* Plain text, not monospace: this is the sentence a person reads to
+              learn why their rule would or would not fire. */}
+          <p className="text-sm text-foreground whitespace-pre-wrap">{testResult.reason}</p>
+          <p className="text-xs text-muted-foreground">{t("rules.test.nothing_sent")}</p>
 
           {(testResult.warnings?.length ?? 0) > 0 && (
             <div className="text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-md px-2.5 py-1.5 space-y-0.5">
@@ -381,7 +382,7 @@ export default function TestPanel({
               onClick={() => setShowObs((s) => !s)}
               className="text-[11px] text-blue-400 hover:underline"
             >
-              {showObs ? t("rules.test.hide") : t("rules.test.open")} {t("rules.test.synthesized_observation")} ({t("rules.test.synthetic_note")}{showObs ? "" : `, ${t("rules.test.open_to_inspect")}`})
+              {showObs ? t("rules.test.hide_event") : t("rules.test.show_event")}
             </button>
             {showObs && (
               <pre className="mt-2 text-[11px] font-mono bg-background border border-border rounded p-2 overflow-x-auto max-h-64">
