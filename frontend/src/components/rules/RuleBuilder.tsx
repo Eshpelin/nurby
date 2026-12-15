@@ -33,6 +33,7 @@ import { ConditionsSection } from "./ConditionsSection";
 import { ActionsSection } from "./ActionsSection";
 import TestPanel from "./TestPanel";
 import { translate, type Locale } from "@/lib/i18n";
+import { useToast } from "@/lib/feedback";
 
 export interface RuleBuilderProps {
   editRule: Rule | null;
@@ -105,6 +106,7 @@ export function RuleBuilder({
   onCancel,
 }: RuleBuilderProps) {
   const { authFetch, user } = useAuth();
+  const toast = useToast();
   const locale = (user?.locale as Locale) || "en";
   const t = useCallback(
     (key: string, values?: Record<string, string | number>) => translate(locale, key, values),
@@ -515,6 +517,14 @@ export function RuleBuilder({
         setError(t("rules.builder.save_failed"));
         return;
       }
+      const enabled = (body as { enabled?: boolean }).enabled !== false;
+      toast.success(
+        editRule
+          ? t("rules.builder.saved_updated")
+          : enabled
+            ? t("rules.builder.saved_created_on")
+            : t("rules.builder.saved_created_off"),
+      );
       onSaved();
     } catch {
       setError(t("rules.builder.network_error"));
