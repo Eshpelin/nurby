@@ -149,6 +149,8 @@ curl -fsSL https://raw.githubusercontent.com/Eshpelin/nurby/main/scripts/install
 
 It is safe to re-run, and `NURBY_DRY_RUN=1` shows what it would do without changing anything. Prefer to see each step? Follow the manual steps below.
 
+Already running Frigate? Import your cameras from `config.yml` instead of retyping them: Add camera, then **From Frigate**. See [Moving from Frigate](docs/migrating-from-frigate.md).
+
 ### Step 1. Install Docker Desktop
 
 Docker is the one tool Nurby needs. It runs everything else for you (the database, the AI services, the web app) in the background so you do not install them one by one:
