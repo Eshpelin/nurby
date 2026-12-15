@@ -16,23 +16,20 @@ and code, not customer research. Treat priorities as hypotheses.
 |---|---|---|
 | 2026-12-15 | **Switch from Frigate**: paste `config.yml` in Add Camera, preview what translates, import. Resolves go2rtc aliases, splits credentials out of URLs (sealed at rest), reports zones and masks it does not copy. | Frigate users already run the hardware and are the best-qualified adopters. Re-typing every camera is the main switching cost. |
 | 2026-12-15 | Top-bar status pill refreshes immediately when cameras are added. | Found by use: it kept saying "No cameras yet" for up to 20s right after import. |
+| 2026-12-15 | **One-command installer** (`scripts/install.sh`): checks prerequisites with plain-language fixes, clones, creates `.env`, generates a persistent `JWT_SECRET`, fetches models, builds, waits for health, opens the browser. | Install was six manual steps and 5 to 20 minutes before anyone saw a camera. A persistent secret also stops sealed camera passwords breaking across restarts. |
 
 ## Next, in order
 
-1. **One-line installer.** Install today is six steps (Docker, clone, `.env`,
-   `fetch-models.sh`, `compose up --build`, open browser) and 5 to 20 minutes.
-   A script that checks Docker, fetches models, starts the stack and opens the
-   browser removes the biggest drop-off before anyone sees a camera.
-2. **Goal-first onboarding** ("What should Nurby tell you?"), ending in a real
+1. **Goal-first onboarding** ("What should Nurby tell you?"), ending in a real
    alert received, not a configured rule (product review 2026-09-16 item 3).
-3. **Blue Iris and Scrypted importers.** Same wedge as Frigate; Blue Iris has
+2. **Blue Iris and Scrypted importers.** Same wedge as Frigate; Blue Iris has
    the largest installed base of self-hosters.
-4. **Calm first screen.** The red "Secure account" button is the loudest thing
+3. **Calm first screen.** The red "Secure account" button is the loudest thing
    on an empty Home. Demote it until there is something worth securing.
-5. **Alert feedback loop** (Useful / Incorrect, two taps). False alerts are the
+4. **Alert feedback loop** (Useful / Incorrect, two taps). False alerts are the
    top reason people abandon camera software; being measurably better here is
    the moat.
-6. **Shareable moment links** that open without an account, as an organic loop.
+5. **Shareable moment links** that open without an account, as an organic loop.
 
 ## Not doing yet
 
