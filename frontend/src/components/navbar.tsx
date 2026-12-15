@@ -235,12 +235,19 @@ export function Navbar() {
 
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           {/* Provisional owner. The account has no real credentials yet,
-              so the install is wide open to anyone who can reach it. Make
-              securing it the loudest thing on the bar. */}
+              so the install is wide open to anyone who can reach it. Once a
+              camera exists there is footage worth protecting, so it is the
+              loudest thing on the bar. Before that, an empty install has
+              nothing to lose and a pulsing red alarm on the very first
+              screen only scares people off, so it stays quiet and outlined. */}
           {user?.is_provisional && (
             <button
               onClick={() => setSecureOpen(true)}
-              className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition-colors animate-pulse whitespace-nowrap"
+              className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                camerasEnabled > 0
+                  ? "bg-red-600 hover:bg-red-500 text-white animate-pulse"
+                  : "border border-border text-muted-foreground hover:text-foreground hover:bg-muted"
+              }`}
               title={t("account.secure_required")}
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
