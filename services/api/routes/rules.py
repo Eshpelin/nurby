@@ -623,6 +623,26 @@ def _straddle_boxes(a, b):
     return _box(p1), _box(p2)
 
 
+def _first_scoped_camera(conditions: dict | None) -> uuid.UUID | None:
+    """The first camera a rule is scoped to, if any.
+
+    A dry-run with no explicit camera used to synthesize its event on a fake
+    "test-camera", which any rule restricted to real cameras then rejected, so
+    a freshly built template always "would NOT fire" on its own test. Testing
+    from a camera the rule watches checks the trigger, not the camera filter.
+    """
+    cond = conditions or {}
+    candidates = list(cond.get("camera_ids") or [])
+    if cond.get("camera_id"):
+        candidates.append(cond["camera_id"])
+    for value in candidates:
+        try:
+            return uuid.UUID(str(value))
+        except (ValueError, AttributeError):
+            continue
+    return None
+
+
 def _synthesize_observation_for_trigger(
     trigger_pattern: dict,
     camera_id: uuid.UUID | None,
@@ -992,9 +1012,9 @@ def _explain_outcome(
         cam_ids = conditions.get("camera_ids")
         cam = conditions.get("camera_id")
         if cam_ids and observation.get("camera_id") not in cam_ids:
-            return f"Camera filter blocked. observation camera {observation.get('camera_id')} not in {cam_ids}."
+            return "Camera filter blocked. This event came from a camera the rule does not watch."
         if cam and not cam_ids and observation.get("camera_id") != cam:
-            return f"Camera filter blocked. observation camera {observation.get('camera_id')} != {cam}."
+            return "Camera filter blocked. This event came from a camera the rule does not watch."
         days = conditions.get("days")
         if days:
             day_map = {0: "mon", 1: "tue", 2: "wed", 3: "thu", 4: "fri", 5: "sat", 6: "sun"}
@@ -1052,8 +1072,9 @@ async def test_rule(
         if row is not None:
             observation = _observation_to_engine_payload(row)
 
+    test_camera_id = body.camera_id or _first_scoped_camera(body.conditions)
     if observation is None:
-        observation = _synthesize_observation_for_trigger(body.trigger_pattern, body.camera_id)
+        observation = _synthesize_observation_for_trigger(body.trigger_pattern, test_camera_id)
 
     # Build a fake rule and run the engine's pure matcher methods.
     fake_rule = SimpleNamespace(
@@ -1078,7 +1099,7 @@ async def test_rule(
         dist = float(body.trigger_pattern.get("distance_m") or 10)
         min_kmh = float(body.trigger_pattern.get("min_speed_kmh") or 30)
         label = body.trigger_pattern.get("label") or "car"
-        camv = str(body.camera_id) if body.camera_id else "test-camera"
+        camv = str(test_camera_id) if test_camera_id else "test-camera"
         matched_trigger = False
         if la and len(la) == 2 and lb and len(lb) == 2:
             target_kmh = max(min_kmh * 2, min_kmh + 10)
