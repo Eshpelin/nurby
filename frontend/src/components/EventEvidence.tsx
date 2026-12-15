@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { translate } from "@/lib/i18n";
+import { SafeImage } from "@/components/SafeImage";
 
 type Payload = Record<string, unknown>;
 
@@ -184,7 +185,7 @@ export function EventEvidence({
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={thumbUrl} alt={translate(user?.locale, "evidence.snapshot_full_alt")} className="max-h-[90vh] max-w-[95vw] rounded-md" />
+          <SafeImage src={thumbUrl} alt={translate(user?.locale, "evidence.snapshot_full_alt")} className="max-h-[90vh] max-w-[95vw] rounded-md" />
         </div>
       )}
 

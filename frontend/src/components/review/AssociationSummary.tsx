@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { formatDateTime, getDisplayLocale } from "@/lib/time";
 import { translate, type Locale } from "@/lib/i18n";
+import { SafeImage } from "@/components/SafeImage";
 
 type Association = {
   id: string;
@@ -201,7 +202,7 @@ export function AssociationSummary({ objectKind, objectKey, subjectKind, subject
                             return (
                               <a key={observationId} href={thumbnail} target="_blank" rel="noreferrer" title={t("association.open_evidence_frame")}>
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={thumbnail} alt={t("association.open_evidence_frame")} className="h-12 w-16 rounded border border-border object-cover" />
+                                <SafeImage src={thumbnail} alt={t("association.open_evidence_frame")} className="h-12 w-16 rounded border border-border object-cover" />
                               </a>
                             );
                           })}

@@ -7,6 +7,7 @@ import type {
 } from "@/lib/observation-grouping";
 import { RefinedBadge } from "@/components/RefinedBadge";
 import { formatDateTime, formatWith } from "@/lib/time";
+import { SafeImage } from "@/components/SafeImage";
 
 interface Props {
   group: ObservationGroup;
@@ -116,7 +117,7 @@ export function ObservationGroupCard({ group, cameraName, renderObservation }: P
         <div className="flex gap-3">
           {latest.thumbnail_path && (
             <div className="w-20 h-14 flex-shrink-0 bg-black/50 rounded overflow-hidden">
-              <img
+              <SafeImage
                 src={`/api/observations/${latest.id}/thumbnail${
                   token ? `?token=${token}` : ""
                 }`}
